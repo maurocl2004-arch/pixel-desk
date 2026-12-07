@@ -1,0 +1,12 @@
+{
+  "name": "Pip Makes Apps (example)",
+  "picture": "profile.png",
+  "videos": "videos",
+  "timezone": "Europe/Brussels",
+  "demo": true,
+  "projects": [
+    {"name": "Plant Pal", "path": "~/projects/plant-pal", "videos": "plant-pal", "link": "Find it on GitHub: pip/plant-pal", "news": ["Plants can send a selfie", "The cactus has a snooze button"]},
+    {"name": "Recipe Robot", "path": "~/projects/recipe-robot", "videos": "recipe-robot", "news": ["Less soup"]},
+    {"name": "Space Game", "path": "~/projects/space-game", "videos": "space-game", "news": ["The duck has a hat", "Two players on one keyboard", "Fix the third moon"]}
+  ]
+}

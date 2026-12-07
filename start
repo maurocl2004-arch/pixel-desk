@@ -1,0 +1,31 @@
+#!/bin/zsh
+# ./start FOLDER makes the app of the channel in that folder, with its name and its picture, and opens it. Without a folder it shows the example.
+set -e
+here=${0:A:h}; folder=${${1:-$here/example}:A}
+[[ -f $folder/desk.json ]] || { echo "There is no desk.json in $folder. Copy the one in $here/example and change it."; exit 1 }
+name=$(plutil -extract name raw $folder/desk.json); picture=$folder/$(plutil -extract picture raw $folder/desk.json)
+id=local.pixel-desk.${${(L)name}//[^a-z0-9]/-}; app=~/Applications/${name//\//-}.app; work=$(mktemp -d); new=$work/new.app/Contents
+if [[ -e $app && $(plutil -extract CFBundleIdentifier raw $app/Contents/Info.plist) != $id ]]; then echo "$app is another app. Give your channel another name in desk.json."; exit 1; fi
+
+echo "Building..."
+mkdir -p ~/Applications $new/MacOS $new/Resources $work/icon.iconset
+swiftc -O -o $new/MacOS/desk $here/App.swift
+cp $here/{app.py,post.py,demo.py,app.html,bricolage.woff2} $new/Resources
+plutil -create xml1 $new/Info.plist
+for key value in CFBundleName $name CFBundleIdentifier $id CFBundleExecutable desk CFBundleIconFile icon CFBundlePackageType APPL CFBundleShortVersionString 1.0 LSMinimumSystemVersion 13.0 Folder $folder; do
+  plutil -insert $key -string $value $new/Info.plist
+done
+plutil -insert NSAppTransportSecurity -json '{"NSAllowsLocalNetworking": true}' $new/Info.plist
+# The icon: the picture, with the round corners of a Mac app
+$new/MacOS/desk --icon $picture $work/icon.png
+for size in 16 32 128 256 512; do
+  sips -z $size $size $work/icon.png --out $work/icon.iconset/icon_${size}x$size.png > /dev/null
+  sips -z $((size * 2)) $((size * 2)) $work/icon.png --out $work/icon.iconset/icon_${size}x$size@2x.png > /dev/null
+done
+iconutil -c icns -o $new/Resources/icon.icns $work/icon.iconset
+codesign --force --sign - $work/new.app 2> /dev/null
+
+pkill -f "$app/Contents/MacOS/desk" && sleep 0.5 || true
+rm -rf $app; mv $work/new.app $app; rm -rf $work
+open $app
+echo "$name is open. It is in ~/Applications: drag it to the Dock to keep it there."
