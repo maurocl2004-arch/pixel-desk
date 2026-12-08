@@ -59,8 +59,9 @@ main > section { padding-top: 64px; }
 .state.error { color: var(--red); }
 .state.hold, .state.line { color: var(--soft); }
 
-/* Channels */
+/* Channels, and the projects on GitHub */
 .channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.channels + .soft { margin-top: 24px; max-width: 80ch; }
 .facts { margin: 16px 0; color: var(--soft); }
 .facts b { color: var(--ink); font-weight: 600; }
 .views { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-top: 16px; }
@@ -135,11 +136,12 @@ dialog::backdrop { background: rgb(30 27 38 / .75); }
 </style>
 
 <header class="desk" id="desk">
-  <nav><strong id="name"></strong><a href="#channels">Channels</a><a href="#videos">Videos</a><a href="#projects">Projects</a></nav>
+  <nav><strong id="name"></strong><a href="#channels">Channels</a><a href="#github">GitHub</a><a href="#videos">Videos</a><a href="#projects">Projects</a></nav>
   <img src="/profile.png" alt="">
 </header>
 <main>
   <section id="channels"></section>
+  <section id="github"></section>
   <section id="videos"></section>
   <section id="projects"></section>
 </main>
@@ -154,7 +156,7 @@ const el = (tag, props = {}, ...inside) => {
 };
 const SERVICES = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
 const DAY = 864e5;
-let mine, online, trouble, only = null;
+let mine, online, trouble, only = null, github, githubTrouble;
 
 // Dates, always in the time zone of the channel
 const say = (at, how) => new Intl.DateTimeFormat("en-GB", { timeZone: mine.zone, ...how }).format(new Date(at));
@@ -232,12 +234,28 @@ function showChannels() {
   else if (!online) parts.push(el("p", { className: "soft" }, "Loading the numbers from Buffer."));
   else {
     const out = online.posts.filter((p) => p.status === "sent").sort((a, b) => new Date(a.at) - new Date(b.at));
-    const most = Math.max(...out.map((p) => p.numbers.views ?? 0), 0), step = 10 ** Math.floor(Math.log10(most || 1)), top = Math.max(Math.ceil(most / step) * step, 10);
+    const top = round(out.map((p) => p.numbers.views ?? 0));
     parts.push(el("div", { className: "channels" }, Object.keys(SERVICES).map((s) => showChannel(s, out.filter((p) => p.where === s), top))));
     if (out.length) parts.push(el("details", {}, el("summary", {}, "All numbers in a table"), el("div", { className: "scroll" }, numbers([...out].reverse(), true))));
   }
   $("channels").replaceChildren(...parts);
 }
+
+// The top of a chart: a round number, the same for all charts next to each other
+const round = (values) => {
+  const most = Math.max(...values, 0), step = 10 ** Math.floor(Math.log10(most || 1));
+  return Math.max(Math.ceil(most / step) * step, 10);
+};
+function chart(items, { value, top, unit, label, tell, rest, click }) {
+  const readout = el("p", { className: "readout" }, rest);
+  const bar = (item) => {
+    const fill = el("i"), show = () => readout.textContent = tell(item), back = () => readout.textContent = rest;
+    fill.style.height = `${value(item) / top * 100}%`;
+    return el("button", { ariaLabel: tell(item), onmouseenter: show, onfocus: show, onmouseleave: back, onblur: back, onclick: () => click?.(item) }, fill);
+  };
+  return [el("div", { className: "chart", role: "group", ariaLabel: label }, el("span", {}, `${big(top)} ${unit}`), items.map(bar)), readout];
+}
+const line = (value, words) => el("li", {}, el("b", {}, value), " " + words);
 
 function showChannel(service, out, top) {
   const channel = online.channels[service];
@@ -245,22 +263,39 @@ function showChannel(service, out, top) {
   const waiting = online.posts.filter((p) => p.where === service && ["scheduled", "sending"].includes(p.status)).sort((a, b) => new Date(a.at) - new Date(b.at));
   const failed = online.posts.filter((p) => p.where === service && p.status === "error").length;
   const name = [el("h3", {}, SERVICES[service]), link(channel.link, channel.name)];
-  const line = (value, words) => el("li", {}, el("b", {}, value), " " + words);
   const plans = [line(out.length, failed ? `posted, ${failed} failed` : "posted"), line(waiting.length, "planned in Buffer")];
   if (!out.length) return el("article", {}, name, el("ul", { className: "facts" }, plans), el("p", { className: "soft" }, waiting.length
     ? `The first numbers come after ${say(waiting[0].at, { weekday: "long", day: "numeric", month: "long" })}, ${time(waiting[0].at)}.` : "Nothing is planned here."));
   const best = out.reduce((a, b) => (b.numbers.views ?? 0) > (a.numbers.views ?? 0) ? b : a);
   const tell = (p) => `${day(p.at)}: ${count(p.numbers.views ?? 0, "view")}, ${watched([p])} watched. ${p.title}`;
-  const readout = el("p", { className: "readout" }, "Best so far, " + tell(best));
-  const bar = (p) => {
-    const fill = el("i"), video = mine.videos.find((v) => v.file === p.file), show = () => readout.textContent = tell(p), back = () => readout.textContent = "Best so far, " + tell(best);
-    fill.style.height = `${(p.numbers.views ?? 0) / top * 100}%`;
-    return el("button", { ariaLabel: tell(p), onmouseenter: show, onfocus: show, onmouseleave: back, onblur: back, onclick: () => video && open(video) }, fill);
-  };
   return el("article", {}, name,
     el("p", { className: "views" }, big(total(out, "views")), el("small", {}, " views")),
     el("ul", { className: "facts" }, line(watched(out), "watched on average"), line(big(total(out, "likes") + total(out, "reactions")), "likes"), line(big(total(out, "comments")), "comments"), plans),
-    el("div", { className: "chart", role: "group", ariaLabel: `Views of each video on ${SERVICES[service]}, oldest first` }, el("span", {}, `${big(top)} views`), out.map(bar)), readout);
+    chart(out, { value: (p) => p.numbers.views ?? 0, top, unit: "views", label: `Views of each video on ${SERVICES[service]}, oldest first`, tell, rest: "Best so far, " + tell(best),
+      click: (p) => { const video = mine.videos.find((v) => v.file === p.file); if (video) open(video); } }));
+}
+
+const utc = (at, how) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...how }).format(new Date(at)); // the days of GitHub
+function showGithub() {
+  $("github").hidden = document.querySelector("nav [href='#github']").hidden = github === null; // no gh command on this Mac
+  if (github === null) return;
+  const parts = [el("div", { className: "head" }, el("h2", {}, "GitHub"), el("p", { className: "soft" }, "Your public projects. Visitors and downloads are of the last 14 days",
+    github?.since ? `, and the totals count from ${utc(github.since, { day: "numeric", month: "long", year: "numeric" })}.` : "."))];
+  if (githubTrouble) parts.push(el("div", { className: "notice", role: "alert" }, el("strong", {}, "The numbers of GitHub could not be loaded. "), githubTrouble, " ", el("button", { className: "plain", onclick: loadGithub }, "Try again")));
+  else if (!github) parts.push(el("p", { className: "soft" }, "Loading the numbers from GitHub."));
+  else if (!github.projects.length) parts.push(el("p", { className: "soft" }, "You have no public projects yet."));
+  else {
+    const top = round(github.projects.flatMap((p) => p.days.map((d) => d.downloads)));
+    const tell = (d) => `${utc(d.at, { weekday: "short", day: "numeric", month: "short" })}: ${count(d.downloads, "download")}`;
+    const words = (n, one, more = one + "s") => line(big(n), n === 1 ? one : more);
+    parts.push(el("div", { className: "channels" }, github.projects.map((p) => el("article", {}, el("h3", {}, p.name), link(p.link, p.link.replace("https://github.com/", "")),
+      el("p", { className: "views" }, big(p.stars), el("small", {}, p.stars === 1 ? " star" : " stars")),
+      el("ul", { className: "facts" }, line(big(p.visitors), `${p.visitors === 1 ? "visitor" : "visitors"}, ${big(p.allVisitors)} in total`), line(big(p.downloads), `${p.downloads === 1 ? "download" : "downloads"}, ${big(p.allDownloads)} in total`), words(p.copies, "copy to work on (fork)", "copies to work on (forks)"), words(p.questions, "open question or idea", "open questions and ideas")),
+      chart(p.days, { value: (d) => d.downloads, top, unit: "downloads", label: `Downloads of ${p.name} per day, oldest first`, tell,
+        rest: p.from.length ? `Visitors came from ${p.from.slice(0, 3).map((s) => `${s.name} (${s.visitors})`).join(", ")}.` : "GitHub does not know yet where visitors come from." })))),
+      el("p", { className: "soft" }, "Robots that copy new projects also count as a download, and so do your own. Stars and visitors say more about real people. In the total, somebody who comes back on another day counts again."));
+  }
+  $("github").replaceChildren(...parts);
 }
 
 function numbers(posts, withTitle) {
@@ -365,7 +400,14 @@ async function loadOnline() {
   if (answer.error) trouble = answer.error; else online = answer;
   if (mine) { showDesk(); showChannels(); showVideos(); }
 }
-const load = () => { loaded = Date.now(); return loadMine().then(loadOnline); };
+async function loadGithub() {
+  github = githubTrouble = undefined;
+  showGithub();
+  const answer = await fetch("/github").then((a) => a.json()).catch(() => ({ error: "The dashboard has stopped. Quit it and open it again." }));
+  if (answer.error) githubTrouble = answer.error; else github = answer;
+  showGithub();
+}
+const load = () => { loaded = Date.now(); loadGithub(); return loadMine().then(loadOnline); };
 let loaded;
 load();
 addEventListener("focus", () => Date.now() - loaded > 10 * 60e3 && load()); // the window can stay open for days

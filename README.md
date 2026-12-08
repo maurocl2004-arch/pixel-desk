@@ -6,7 +6,7 @@
 
 **A small Mac app for people who make apps, and then have to post about them.**
 
-See your next video, how Instagram, TikTok and YouTube are doing, and which of your projects has something new to show.
+See your next video, how Instagram, TikTok and YouTube are doing, how many stars your projects have, and which one has something new to show.
 
 [Install](#install) · [What you see](#what-you-see) · [Use it for your channel](#use-it-for-your-channel) · [How it works](#how-it-works) · [Donate](#buy-pip-a-coffee)
 
@@ -32,6 +32,11 @@ to anything and cannot post. It was made and tested on macOS 26.
 **Channels.** Views, watch time, likes and comments, with a bar for every video. Hold the mouse on a bar to see which one it is.
 
 ![Three channels next to each other, each with its views and a small bar chart](docs/channels.png)
+
+**GitHub.** The stars, visitors and downloads of your public projects, and where the visitors come from. GitHub forgets visitors and downloads
+after two weeks. The app remembers them, so you also see the totals.
+
+![Three projects next to each other, each with its stars, visitors and downloads and a small bar chart](docs/github.png)
 
 **Videos.** Everything you made, week by week: posted, planned, on hold or forgotten. Click one to watch it and to read its caption.
 
@@ -77,7 +82,10 @@ for Plant Pal", to paste in Claude Code or to give to whoever makes your videos.
    security add-generic-password -a buffer -s buffer-api -w
    ```
 
-5. **Open it:** `./start ~/my-channel`. Run that again after a `git pull`, or when the folder moved.
+5. **Connect GitHub,** if your projects are there. Install its command (`brew install gh`) and log in with `gh auth login`. Without it, the app
+   leaves that part out. Open the app at least every two weeks, otherwise there are days missing in the totals.
+
+6. **Open it:** `./start ~/my-channel`. Run that again after a `git pull`, or when the folder moved.
 
 ### Planning the posts
 
@@ -98,7 +106,7 @@ cd ~/my-channel
 
 ## How it works
 
-`App.swift` is the window. It starts `app.py`, which reads your folder and asks Buffer for the numbers, and shows `app.html`. There are no
+`App.swift` is the window. It starts `app.py`, which reads your folder and asks Buffer and GitHub for the numbers, and shows `app.html`. There are no
 packages to install. The page is only reachable from your own Mac, and everything stops when you close the window.
 
 What it reads and sends:
@@ -106,9 +114,12 @@ What it reads and sends:
 - Your channel folder, and the git history of the projects you connected.
 - To suggest projects, the names of the folders in `~/projects`, and the folders where you used Claude Code (from the first lines of the
   sessions in `~/.claude/projects`). That stays on your Mac.
-- It connects to Buffer and to nothing else. The only file the app changes is your `desk.json`.
+- It connects to Buffer, and to GitHub when the `gh` command is on your Mac. There it uses your login, and only reads the numbers of your
+  public projects. It connects to nothing else.
+- The app changes two files, both in your channel folder: `desk.json`, and `github.json` with the visitors and downloads of every day.
 
-Buffer does not give the number of followers, so that is not in it.
+Buffer does not give the number of followers, so that is not in it. A download is a `git clone`, which robots do too. Stars and visitors say
+more about real people.
 
 Found a security problem? Please [report it privately](https://github.com/maurocl2004-arch/pixel-desk/security/advisories/new).
 

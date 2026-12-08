@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""What the dashboard shows: the next video, all the videos, the numbers and the projects.
+"""What the dashboard shows: the next video, all the videos, the numbers of the channels and of GitHub, and the projects.
 
 Run it in the folder of your channel, where desk.json is.
 
 app.py         says on which address it is. The app starts this, see App.swift
 app.py --test  checks this script, with the folder of the example
 """
-import json, re, subprocess, sys, tempfile, threading, urllib.error, urllib.request
+import json, os, re, shutil, subprocess, sys, tempfile, threading, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import islice
 from pathlib import Path
@@ -16,7 +17,8 @@ sys.dont_write_bytecode = True
 import post
 
 HERE, HOME = Path(__file__).resolve().parent, Path.home()
-DESK = post.FOLDER / "desk.json"
+DESK, SAVED, saving = post.FOLDER / "desk.json", post.FOLDER / "github.json", threading.Lock()
+GH = shutil.which("gh", path=os.environ.get("PATH", "") + ":/opt/homebrew/bin:/usr/local/bin")  # an app in the Dock does not know where Homebrew is
 PAGES = {"/": (HERE / "app.html", "text/html; charset=utf-8"), "/profile.png": (post.FOLDER / post.DESK["picture"], "image/png"), "/bricolage.woff2": (HERE / "bricolage.woff2", "font/woff2")}
 
 
@@ -100,6 +102,49 @@ def whose(known, service, videos):
     return short(fits[0]["file"]) if fits else None
 
 
+def gh(path):
+    """Asks GitHub with the login of the gh command."""
+    try:
+        answer = subprocess.run([GH, "api", path], capture_output=True, text=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        sys.exit("GitHub does not answer.")
+    if answer.returncode:
+        sys.exit(answer.stderr.strip() or "GitHub does not answer.")
+    return json.loads(answer.stdout)
+
+
+def github():
+    if not GH:
+        return None
+    def ask(repo):
+        return (repo, *(gh(f"repos/{repo['full_name']}/traffic/{what}") for what in ("views", "clones", "popular/referrers")))
+    with ThreadPoolExecutor(6) as together:
+        return remember(list(together.map(ask, gh("user/repos?visibility=public&affiliation=owner&per_page=100"))))
+
+
+def remember(answers):
+    """The public projects, most stars first. GitHub forgets a day after two weeks, so every day is also kept in SAVED, for the totals."""
+    with saving:
+        saved = json.loads(SAVED.read_text()) if SAVED.exists() else {}
+        for repo, views, clones, _ in answers:
+            days = saved.setdefault(repo["name"], {})
+            for what, its in (("visitors", {d["timestamp"][:10]: d["uniques"] for d in views["views"]}), ("downloads", {d["timestamp"][:10]: d["count"] for d in clones["clones"]})):
+                for date, n in its.items():
+                    day = days.setdefault(date, {"visitors": 0, "downloads": 0})
+                    day[what] = max(day[what], n)  # today still grows
+        new = SAVED.with_name(f"{SAVED.name}.{os.getpid()}")
+        new.write_text(json.dumps(saved, indent=1, sort_keys=True) + "\n")
+        new.replace(SAVED)  # in one go, so it is never half a file
+
+    def total(repo, what):
+        return sum(day[what] for day in saved[repo["name"]].values())
+    projects = [{"name": repo["name"].replace("-", " ").title(), "link": repo["html_url"], "stars": repo["stargazers_count"], "copies": repo["forks_count"], "questions": repo["open_issues_count"],
+                 "visitors": views["uniques"], "allVisitors": total(repo, "visitors"), "downloads": clones["count"], "allDownloads": total(repo, "downloads"),
+                 "days": [{"at": d["timestamp"], "downloads": d["count"]} for d in clones["clones"]], "from": [{"name": s["referrer"], "visitors": s["uniques"]} for s in sources]}
+                for repo, views, clones, sources in answers]
+    return {"since": min((date for days in saved.values() for date in days), default=None), "projects": sorted(projects, key=lambda p: (-p["stars"], -p["allVisitors"], p["name"]))}
+
+
 class Desk(BaseHTTPRequestHandler):
     def do_GET(self):
         path = unquote(self.path.split("?")[0])
@@ -108,8 +153,8 @@ class Desk(BaseHTTPRequestHandler):
         if path in PAGES:
             file, kind = PAGES[path]
             self.answer(200, file.read_bytes(), kind)
-        elif path in ("/local", "/online"):
-            self.json({"/local": local, "/online": online}[path])
+        elif path in ("/local", "/online", "/github"):
+            self.json({"/local": local, "/online": online, "/github": github}[path])
         else:
             file = {f"/video/{short(f)}": f for f in post.VIDEOS.glob("*/*.mp4")}.get(path)
             self.video(file) if file else self.answer(404, b"Not found", "text/plain")
@@ -172,13 +217,14 @@ class Desk(BaseHTTPRequestHandler):
         pass
 
 
-if post.DESK.get("demo"):  # the example: nothing from Buffer, and nothing from this Mac
-    from demo import found, news, online, schedule, there
+if post.DESK.get("demo"):  # the example: nothing from Buffer or GitHub, and nothing from this Mac
+    from demo import found, github, news, online, schedule, there
 
 
 def test():
-    global DESK
+    global DESK, SAVED
     DESK = Path(tempfile.mkdtemp()) / "desk.json"
+    SAVED = DESK.with_name("github.json")
     DESK.write_text(json.dumps({**post.DESK, "projects": post.DESK["projects"][:1]}))
     server = ThreadingHTTPServer(("127.0.0.1", 0), Desk)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -209,6 +255,18 @@ def test():
     first, second = schedule()[:2]
     assert whose({"text": post.text_for("tiktok", second), "dueAt": first["at"].isoformat()}, "tiktok", [first, second]) == short(second["file"])
     assert whose({"text": "Something else", "dueAt": None}, "tiktok", [first, second]) is None
+    # GitHub, with made-up answers: two weeks later it has forgotten the first day, and the second one has grown
+    def answers(*days):
+        part = [{"timestamp": f"2026-12-{day:02}T00:00:00Z", "count": n, "uniques": n} for day, n in days]
+        every = {"count": sum(n for _, n in days), "uniques": max(n for _, n in days)}
+        return [({"name": name, "html_url": "https://github.com/pip/" + name, "stargazers_count": stars, "forks_count": 1, "open_issues_count": 0}, {**every, "views": part}, {**every, "clones": part},
+                 [{"referrer": "Google", "uniques": 2}]) for name, stars in (("tiny-app", 2), ("plant-pal", 7))]
+    assert [p["allDownloads"] for p in remember(answers((1, 5), (2, 1)))["projects"]] == [6, 6]
+    later = remember(answers((2, 4), (3, 10)))
+    assert later["since"] == "2026-12-01" and [(p["name"], p["stars"], p["downloads"], p["allDownloads"], p["allVisitors"]) for p in later["projects"]] == [("Plant Pal", 7, 14, 19, 19), ("Tiny App", 2, 14, 19, 19)]
+    assert remember(answers((2, 4), (3, 10))) == later and [f.name for f in SAVED.parent.glob("github*")] == ["github.json"]
+    if post.DESK.get("demo"):
+        assert len(json.loads(ask("/github")[1])["projects"]) == len(post.DESK["projects"])
     print(f"All good: {len(videos)} videos.")
 
 
