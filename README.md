@@ -127,6 +127,8 @@ Are you reading this on your phone? Then copy the account number of mauro claess
 BE27 0018 7658 8773
 ```
 
+Want a thank you? Put your GitHub name in the message of your payment, and I'll add you to the list of coffee heroes on this page.
+
 <!-- /donate -->
 
 ## Also by me
