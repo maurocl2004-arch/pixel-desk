@@ -8,7 +8,7 @@
 
 See your next video, how Instagram, TikTok and YouTube are doing, and which of your projects has something new to show.
 
-[Install](#install) · [What you see](#what-you-see) · [Use it for your channel](#use-it-for-your-channel) · [How it works](#how-it-works)
+[Install](#install) · [What you see](#what-you-see) · [Use it for your channel](#use-it-for-your-channel) · [How it works](#how-it-works) · [Donate](#buy-pip-a-coffee)
 
 </div>
 
@@ -111,6 +111,23 @@ What it reads and sends:
 Buffer does not give the number of followers, so that is not in it.
 
 Found a security problem? Please [report it privately](https://github.com/maurocl2004-arch/pixel-desk/security/advisories/new).
+
+## Buy Pip a coffee
+
+Pixel Desk is free and stays free. If it saves you time or makes you smile, you can buy Pip a coffee. It goes straight to my bank account,
+and you choose the amount.
+
+<!-- donate -->
+
+<img src="docs/donate.png" width="600" alt="A QR code for your banking app. The name and the account number are below.">
+
+Are you reading this on your phone? Then copy the account number of mauro claessens:
+
+```text
+BE27 0018 7658 8773
+```
+
+<!-- /donate -->
 
 ## Also by me
 
