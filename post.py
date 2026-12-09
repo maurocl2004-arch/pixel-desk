@@ -175,6 +175,8 @@ def numbers():
         table = csv.DictWriter(file, columns)
         table.writeheader()
         table.writerows(rows)
+    if not rows:
+        print("Nothing is posted yet, so there are no numbers.")
     for row in rows:
         print(f"{row.get('views', 0):8.0f} views  {row.get('averageTimeWatched', 0):5.1f} s watched  {row['where']:9}  {row['date']}  {row['video'][:60]}")
 
