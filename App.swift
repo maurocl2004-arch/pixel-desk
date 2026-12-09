@@ -5,7 +5,7 @@ import WebKit
 
 final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
     let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as! String, folder = Bundle.main.object(forInfoDictionaryKey: "Folder") as! String
-    let yellow = NSColor(red: 1, green: 0xD2 / 255, blue: 0x3F / 255, alpha: 1)
+    let ground = NSColor(red: 0xF7 / 255, green: 0xF7 / 255, blue: 0xF8 / 255, alpha: 1) // --ground in app.html
     let server = Process(), alive = Pipe(), says = Pipe()
     var window: NSWindow!, web: WKWebView!
 
@@ -22,7 +22,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDele
         window.title = name
         window.titleVisibility = .hidden // the page says it
         window.titlebarAppearsTransparent = true
-        window.backgroundColor = yellow
+        window.backgroundColor = ground
         window.appearance = NSAppearance(named: .aqua)
         window.minSize = NSSize(width: 400, height: 500)
         window.isReleasedWhenClosed = false

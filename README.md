@@ -12,7 +12,7 @@ See your next video, how Instagram, TikTok and YouTube are doing, how many stars
 
 </div>
 
-![A yellow window where somebody in pixel art sits at a desk next to the next video, with the numbers of three channels below](docs/desk.png)
+![A window with a menu on the left. Somebody in pixel art sits at a desk next to the next video, with the videos after it and the numbers of three channels and three projects below](docs/desk.png)
 
 ## Install
 
@@ -28,6 +28,10 @@ That builds an app in `~/Applications` and opens it with an example: a made-up c
 to anything and cannot post. It was made and tested on macOS 26.
 
 ## What you see
+
+Five pages, in a menu on the left.
+
+**Overview.** The next video and the ones after it, the numbers of your channels and projects, and what is new. That is the picture at the top.
 
 **Channels.** Views, watch time, likes and comments, with a bar for every video. Hold the mouse on a bar to see which one it is.
 

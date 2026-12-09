@@ -8,142 +8,189 @@
 @font-face { font-family: Bricolage; src: url(/bricolage.woff2) format("woff2"); font-weight: 400 800; }
 :root {
   color-scheme: light;
-  --ink: #1e1b26; --soft: #5d5869; --line: #dedbe6; --wash: #f4f3f7; --yellow: #ffd23f; --green: #2f7d55; --red: #b9301f;
-  --px: 12px; /* one pixel of the profile picture */
-  --side: max(24px, calc(50vw - 600px));
+  --ground: #f7f7f8; --surface: #fff; --raised: #ededf0; --line: #e6e6ea; --control: #cfced6;
+  --ink: #1e1b26; --soft: #5d5a66; --yellow: #ffd23f; --tint: #fff0b8; --green: #2f7d55; --red: #b9301f;
+  --ease: cubic-bezier(.23, 1, .32, 1);
 }
-* { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; }
-body { font: 400 16px/1.5 Bricolage, system-ui, sans-serif; color: var(--ink); background: #fff; }
-h1, h2, h3 { font-weight: 800; letter-spacing: -.025em; line-height: 1.08; text-wrap: balance; }
-h2 { font-size: 34px; }
-h3 { font-size: 19px; letter-spacing: -.01em; line-height: 1.25; }
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { font: 400 14px/20px Bricolage, system-ui, sans-serif; color: var(--ink); background: var(--ground); display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--yellow); }
+h1 { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
 ul, ol { list-style: none; padding: 0; }
-a { color: inherit; text-underline-offset: 3px; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--control); }
+a:hover { text-decoration-color: currentColor; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .soft { color: var(--soft); }
-.button { background: var(--ink); color: #fff; border: 0; border-radius: 4px; padding: 8px 16px; font-weight: 600; }
+.sign { width: 14px; height: 14px; flex: none; }
+.button, .quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 8px; padding: 0 16px; font-weight: 600; white-space: nowrap; transition: background-color 150ms, transform 150ms var(--ease); }
+.button { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
 .button:hover { background: #3a3547; }
-.plain { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; color: var(--soft); }
+.quiet { background: var(--surface); border: 1px solid var(--control); }
+.quiet:hover { background: var(--ground); }
+.button:active, .quiet:active { transform: scale(.97); }
+.plain { background: none; border: 0; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--control); color: var(--soft); }
 .plain:hover { color: var(--ink); }
 video { display: block; background: var(--ink); object-fit: cover; aspect-ratio: 9 / 16; }
 
-/* The desk of the profile picture, as wide as the page */
-.desk {
-  position: relative; padding: 0 var(--side); min-height: calc(var(--px) * 36);
-  background: linear-gradient(to top, #764628 calc(var(--px) * 2), #8f5832 0 calc(var(--px) * 5), #b07442 0 calc(var(--px) * 6), var(--ink) 0 calc(var(--px) * 7), var(--yellow) 0);
-  display: grid; grid-template: auto 1fr / calc(var(--px) * 25) auto 1fr; column-gap: 40px;
-}
-.desk nav { grid-column: 1 / -1; display: flex; gap: 28px; padding: 22px 0; font-weight: 600; }
-.desk nav strong { font-weight: 800; margin-right: auto; }
-.desk nav a { text-decoration: none; }
-.desk nav a:hover { text-decoration: underline; }
-.desk > img { width: calc(var(--px) * 27); margin-left: calc(var(--px) * -4); align-self: end; image-rendering: pixelated; display: block; }
-.screen { align-self: end; justify-self: start; margin-bottom: calc(var(--px) * 4); padding: 0; border: var(--px) solid var(--ink); background: var(--ink); }
-.screen video { width: calc(var(--px) * 15); }
-.next { align-self: center; padding-bottom: calc(var(--px) * 8); max-width: 480px; }
-.next h1 { font-size: clamp(34px, 4.2vw, 54px); letter-spacing: -.04em; line-height: 1; margin-bottom: 16px; }
-.next p { font-size: 18px; margin-bottom: 14px; }
+/* The menu */
+.side { position: sticky; top: 0; height: 100vh; padding: 20px 12px; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; font-size: 15px; font-weight: 700; }
+.brand img { width: 36px; height: 36px; border-radius: 8px; }
+.side nav { display: grid; gap: 4px; }
+.side nav a { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px; border-radius: 8px; text-decoration: none; font-weight: 500; color: var(--soft); transition: background-color 150ms, color 150ms; }
+.side nav a:hover { background: var(--raised); color: var(--ink); }
+.side nav a[aria-current] { background: var(--tint); color: var(--ink); }
+.fresh { margin-top: auto; padding: 0 12px; font-size: 13px; color: var(--soft); display: flex; justify-content: space-between; align-items: center; }
 
-main { padding: 0 var(--side) 96px; }
-main > section { padding-top: 64px; }
-.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; margin-bottom: 24px; }
-.notice { background: var(--wash); border-left: 6px solid var(--red); padding: 14px 18px; margin-bottom: 24px; }
+/* A page: a title row, then panels on one grid of 12 columns */
+main { padding: 24px 32px 64px; width: 100%; max-width: 1600px; margin: 0 auto; }
+main > section { scroll-margin-top: 200px; }
+.head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; min-height: 56px; }
+.head p { color: var(--soft); margin-top: 4px; max-width: 80ch; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.grid > * { grid-column: span 12; min-width: 0; }
+.grid > .w7 { grid-column: span 7; } .grid > .w5 { grid-column: span 5; } .grid > .w4 { grid-column: span 4; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+.panel > header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.panel > header a, .panel > header span { font-size: 13px; color: var(--soft); }
+.notice { background: var(--surface); border: 1px solid var(--red); border-radius: 12px; padding: 12px 20px; margin-bottom: 16px; }
+.notice strong { font-weight: 600; color: var(--red); }
+.notice div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.notice div .plain { text-align: left; }
+.note { color: var(--soft); font-size: 13px; max-width: 90ch; margin-top: 16px; }
+.wait { display: inline-block; width: 32px; height: 12px; border-radius: 4px; background: var(--raised); vertical-align: middle; }
 
 /* State: always a sign and a word */
-.state { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; }
-.state svg { width: 14px; height: 14px; flex: none; }
+.state { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; white-space: nowrap; }
 .state.sent { color: var(--green); }
 .state.error { color: var(--red); }
 .state.hold, .state.line { color: var(--soft); }
 
-/* Channels, and the projects on GitHub */
-.channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
-.channels + .soft { margin-top: 24px; max-width: 80ch; }
-.facts { margin: 16px 0; color: var(--soft); }
-.facts b { color: var(--ink); font-weight: 600; }
-.views { font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-top: 16px; }
-.views small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
-.chart { border-top: 1px solid var(--line); border-bottom: 1px solid var(--soft); height: 120px; display: flex; position: relative; margin-top: 28px; }
-.chart > span { position: absolute; right: 0; bottom: 100%; font-size: 13px; color: var(--soft); }
-.chart button { flex: 0 1 26px; min-width: 0; padding: 0 1px; border: 0; background: none; display: flex; align-items: end; justify-content: center; }
-.chart i { display: block; width: 100%; max-width: 24px; min-height: 2px; background: var(--green); border-radius: 4px 4px 0 0; }
-.chart button:hover i, .chart button:focus-visible i { background: var(--ink); }
-.readout { font-size: 14px; min-height: 3em; margin-top: 8px; color: var(--soft); }
-details { margin-top: 24px; }
-summary { cursor: pointer; font-weight: 600; width: fit-content; }
+/* Numbers */
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; margin-top: 12px; }
-th { text-align: left; font-weight: 600; color: var(--soft); }
-th, td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-weight: 400; font-size: 13px; color: var(--soft); white-space: nowrap; }
+th, td { padding: 12px 0 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { padding-top: 8px; padding-bottom: 8px; }
+th:first-child, td:first-child { padding-left: 0; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody th { font-size: 14px; font-weight: 600; color: var(--ink); white-space: normal; }
+tbody th a { text-decoration: none; } tbody th a:hover { text-decoration: underline; }
 .number { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.views { font-size: 32px; line-height: 40px; font-weight: 600; letter-spacing: -.02em; margin: 8px 0; }
+.views small { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+.facts th, .facts td { padding-top: 8px; padding-bottom: 8px; }
+.facts tbody th { font-weight: 400; color: var(--soft); }
+.chart { border-top: 1px solid var(--line); border-bottom: 1px solid var(--soft); height: 112px; display: flex; position: relative; margin-top: 40px; }
+.chart > span { position: absolute; right: 0; bottom: 100%; font-size: 12px; line-height: 20px; color: var(--soft); }
+.chart button { flex: 0 1 26px; min-width: 0; padding: 0 1px; border: 0; background: none; display: flex; align-items: end; justify-content: center; }
+.chart i { display: block; width: 100%; max-width: 24px; background: var(--green); border-radius: 4px 4px 0 0; transition: background-color 150ms; }
+.chart button:hover i, .chart button:focus-visible i { background: var(--ink); }
+.readout { font-size: 13px; min-height: 40px; margin-top: 8px; color: var(--soft); }
 
-/* Videos: a row is a week */
-.filter { display: flex; flex-wrap: wrap; gap: 8px; }
-.filter button { background: var(--wash); border: 0; border-radius: 4px; padding: 6px 14px; font-weight: 600; }
-.filter button:hover { background: var(--line); }
-.filter button[aria-pressed=true] { background: var(--yellow); }
-.week { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding: 24px 0; border-top: 1px solid var(--line); }
-.week ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-.video { display: grid; grid-template-columns: 96px 1fr; gap: 14px; width: 100%; height: 100%; align-items: start; text-align: left; background: none; border: 0; padding: 0; }
-.video video { width: 96px; border-radius: 4px; }
-.video:hover video { outline: 4px solid var(--yellow); }
-.video b { display: block; font-weight: 600; line-height: 1.25; }
-.video span { font-size: 14px; line-height: 1.35; }
-.video p { margin: 8px 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-#videos h3.part { font-size: 24px; margin: 40px 0 16px; }
+/* The next video, on the desk of the profile picture */
+.next { --px: 7px; position: relative; overflow: hidden; min-height: 416px; padding: 24px; border-radius: 12px; background: var(--yellow); display: flex; justify-content: space-between; gap: 24px; }
+.next::before { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--px) * 7); background: #8f5832; border-top: var(--px) solid var(--ink); border-bottom: calc(var(--px) * 2) solid #764628; }
+.next::after { content: ""; position: absolute; inset: auto 0 calc(var(--px) * 5); height: var(--px); background: #b07442; }
+.next > * { position: relative; z-index: 1; }
+.next > img { position: absolute; left: calc(var(--px) * -1); bottom: 0; width: calc(var(--px) * 27); image-rendering: pixelated; z-index: 1; }
+.next h2 { font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; margin-bottom: 12px; }
+.next p { margin-bottom: 8px; max-width: 36ch; }
+.next .state { margin-top: 4px; }
+.next .state.line { color: inherit; }
+.screen { flex: none; align-self: end; margin-bottom: calc(var(--px) * 2); padding: 0; border: var(--px) solid var(--ink); background: var(--ink); transition: transform 150ms var(--ease); transform-origin: bottom; }
+.screen:active { transform: scale(.98); }
+.screen video { width: 180px; }
+
+/* Videos: in a short list, and per week */
+.row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: calc(100% + 16px); margin: 0 -8px; padding: 8px; border: 0; border-radius: 8px; background: none; text-align: left; transition: background-color 150ms; }
+.row:hover { background: var(--ground); }
+.row video { width: 32px; border-radius: 4px; }
+.row b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .soft { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.filter { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--raised); border-radius: 10px; }
+.filter button { background: none; border: 0; border-radius: 6px; height: 28px; padding: 0 12px; font-weight: 500; color: var(--soft); transition: background-color 150ms, color 150ms; }
+.filter button:hover { color: var(--ink); }
+.filter button[aria-pressed=true] { background: var(--surface); color: var(--ink); }
+.filter span { font-variant-numeric: tabular-nums; color: var(--soft); margin-left: 4px; }
+#videos .panel + .panel { margin-top: 16px; }
+.week { display: grid; gap: 12px; padding: 16px 0 24px; border-top: 1px solid var(--line); }
+.week:last-child { padding-bottom: 4px; }
+.week ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.video { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; width: 100%; height: 100%; align-items: start; text-align: left; background: none; border: 0; padding: 0; }
+.video video { width: 72px; border-radius: 6px; transition: outline-color 150ms; outline: 3px solid transparent; }
+.video:hover video { outline-color: var(--yellow); }
+.video b { display: block; font-weight: 600; }
+.video span { font-size: 13px; }
+.video .state { white-space: normal; }
+.video p { margin: 4px 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
 
 /* Projects */
-.project { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 12px 48px; padding: 28px 0; border-top: 1px solid var(--line); }
-.project h3 { font-size: 24px; }
-.project li { padding: 3px 0 3px 20px; position: relative; }
-.project li::before { content: ""; position: absolute; left: 0; top: 12px; width: 8px; height: 8px; background: var(--yellow); }
-.project .do { display: flex; flex-direction: column; align-items: start; gap: 6px; }
-.add { background: var(--wash); padding: 28px; margin-top: 24px; }
-.add form { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: 12px 24px; align-items: center; padding: 10px 0; }
-.add input { width: 100%; padding: 8px 12px; border: 1px solid #8b8698; border-radius: 4px; background: #fff; }
-.add code { font: inherit; overflow-wrap: anywhere; }
+.project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) auto; gap: 8px 32px; padding: 20px 0; border-top: 1px solid var(--line); align-items: start; }
+.project:first-child { border-top: 0; padding-top: 4px; } .project:last-child { padding-bottom: 4px; }
+.project li { padding: 2px 0 2px 16px; position: relative; overflow-wrap: anywhere; }
+.project li::before { content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; background: var(--yellow); outline: 1px solid var(--ink); }
+.project .do { display: flex; align-items: center; gap: 16px; }
+.brief .project { padding: 12px 0; align-items: center; } .brief .project:last-child { padding-bottom: 0; }
+.add { margin-bottom: 16px; }
+.add form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) auto; gap: 8px 32px; align-items: center; padding: 8px 0; }
+.add input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--control); border-radius: 8px; background: var(--surface); }
+.add code { font: inherit; color: var(--soft); overflow-wrap: anywhere; }
 .add [role=alert] { color: var(--red); font-weight: 600; }
 
 /* One video, large */
-dialog { border: 0; padding: 0; margin: auto; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 32px); color: inherit; }
-dialog::backdrop { background: rgb(30 27 38 / .75); }
-.one { display: grid; grid-template-columns: auto 1fr; }
+dialog { border: 0; padding: 0; margin: auto; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - 32px); color: inherit; border-radius: 12px; overflow: hidden; transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
+dialog::backdrop { background: rgb(30 27 38 / .7); }
+@starting-style { dialog[open] { opacity: 0; transform: scale(.98); } }
+.one { display: grid; grid-template-columns: auto minmax(0, 1fr); }
 .one > video { height: min(640px, calc(100vh - 32px)); }
-.one > div { padding: 32px; overflow: auto; max-height: min(640px, calc(100vh - 32px)); }
-.one h2 { font-size: 26px; margin: 4px 0 12px; padding-right: 48px; }
+.one > div { padding: 24px 32px 32px; overflow: auto; max-height: min(640px, calc(100vh - 32px)); }
+.one h2 { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -.01em; margin: 4px 0 12px; padding-right: 96px; }
+.one .state { margin-top: 8px; }
 .one .caption { white-space: pre-line; margin: 16px 0; overflow-wrap: anywhere; }
 .close { position: absolute; right: 16px; top: 16px; z-index: 1; }
 
 @media (max-width: 1100px) {
-  .week { grid-template-columns: 1fr; gap: 14px; }
-  .week ol { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-  .desk { --px: 9px; min-height: 0; column-gap: 28px; }
+  .grid > .w7, .grid > .w5 { grid-column: span 12; }
+  .week ol { grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); }
 }
-@media (max-width: 760px) {
-  .desk { --px: 7px; grid-template: auto auto auto / auto 1fr; }
-  .desk nav { gap: 16px; flex-wrap: wrap; }
-  .desk nav strong { flex-basis: 100%; }
-  .next { grid-area: 2 / 1 / 3 / -1; padding-bottom: 28px; }
-  .channels { grid-template-columns: 1fr; }
-  .project, .add form, .one { grid-template-columns: 1fr; }
+@media (max-width: 860px) {
+  body { display: block; }
+  .side { position: static; height: auto; padding: 16px 16px 0; border: 0; display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+  .brand { padding: 0; }
+  .side nav { grid-row: 2; grid-column: 1 / -1; grid-template-columns: repeat(5, 1fr); }
+  .side nav a { height: 52px; padding: 0; flex-direction: column; justify-content: center; gap: 4px; font-size: 13px; }
+  .fresh { margin: 0; gap: 12px; padding: 0; }
+  main { padding: 16px 16px 48px; }
+  .grid > .w4 { grid-column: span 12; }
+  .project, .add form, .one { grid-template-columns: minmax(0, 1fr); }
   .one > video { width: 100%; height: auto; max-height: 60vh; object-fit: contain; }
   .one > div { max-height: none; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 560px) {
+  .next { --px: 5px; min-height: 340px; padding: 16px; gap: 12px; }
+  .next h2 { font-size: 20px; line-height: 24px; }
+  .screen video { width: 128px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition-property: opacity, color, background-color !important; } }
 </style>
 
-<header class="desk" id="desk">
-  <nav><strong id="name"></strong><a href="#channels">Channels</a><a href="#github">GitHub</a><a href="#videos">Videos</a><a href="#projects">Projects</a></nav>
-  <img src="/profile.png" alt="">
+<header class="side">
+  <div class="brand"><img src="/profile.png" alt=""><span id="name"></span></div>
+  <nav id="menu" aria-label="Pages"></nav>
+  <div class="fresh"><span id="fresh" role="status">Loading</span><button class="plain" id="refresh">Refresh</button></div>
 </header>
 <main>
-  <section id="channels"></section>
-  <section id="github"></section>
-  <section id="videos"></section>
-  <section id="projects"></section>
+  <section id="overview"></section>
+  <section id="videos" hidden></section>
+  <section id="channels" hidden></section>
+  <section id="github" hidden></section>
+  <section id="projects" hidden></section>
 </main>
 <dialog id="one" aria-label="Video"></dialog>
 
@@ -156,13 +203,13 @@ const el = (tag, props = {}, ...inside) => {
 };
 const SERVICES = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
 const DAY = 864e5;
-let mine, online, trouble, only = null, github, githubTrouble;
+let mine, mineTrouble, online, trouble, only = null, github, githubTrouble;
 
-// Dates, always in the time zone of the channel
-const say = (at, how) => new Intl.DateTimeFormat("en-GB", { timeZone: mine.zone, ...how }).format(new Date(at));
+// Dates, always in the time zone of the channel (of this Mac, until the schedule is read)
+const say = (at, how) => new Intl.DateTimeFormat("en-GB", { timeZone: mine?.zone, ...how }).format(new Date(at));
 const time = (at) => say(at, { hour: "2-digit", minute: "2-digit" });
 const day = (at) => say(at, { weekday: "short", day: "numeric", month: "short" });
-const dayNumber = (at) => Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: mine.zone }).format(new Date(at))) / DAY;
+const dayNumber = (at) => Date.parse(new Intl.DateTimeFormat("en-CA", { timeZone: mine?.zone }).format(new Date(at))) / DAY;
 const week = (at) => Math.floor((dayNumber(at) + 3) / 7); // day 0 was a Thursday
 const weekName = (number) => {
   const monday = (number * 7 - 3 + 0.5) * DAY, sunday = monday + 6 * DAY, long = { day: "numeric", month: "long" };
@@ -183,14 +230,32 @@ const SIGNS = {
   line: ["       ", "       ", "       ", "# # # #", "       ", "       ", "       "],
   hold: ["       ", " ## ## ", " ## ## ", " ## ## ", " ## ## ", " ## ## ", "       "],
   error: ["  ###  ", "  ###  ", "  ###  ", "  ###  ", "       ", "  ###  ", "  ###  "],
+  overview: ["### ###", "### ###", "### ###", "       ", "### ###", "### ###", "### ###"],
+  videos: ["##     ", "####   ", "###### ", "#######", "###### ", "####   ", "##     "],
+  channels: ["      #", "    # #", "    # #", "  # # #", "  # # #", "# # # #", "# # # #"],
+  github: ["   #   ", "   #   ", "#######", " ##### ", "  ###  ", " ## ## ", " #   # "],
+  projects: ["       ", "###    ", "#######", "#     #", "#     #", "#######", "       "],
 };
-function state(kind, words) {
-  const sign = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+function sign(kind) {
+  const made = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", SIGNS[kind].flatMap((row, y) => [...row].map((c, x) => c === "#" ? `M${x} ${y}h1v1h-1z` : "")).join(""));
-  sign.setAttribute("viewBox", "0 0 7 7"); sign.setAttribute("fill", "currentColor"); sign.setAttribute("shape-rendering", "crispEdges"); sign.setAttribute("aria-hidden", "true");
-  sign.append(path);
-  return el("span", { className: "state " + kind }, sign, words);
+  for (const [name, value] of Object.entries({ class: "sign", viewBox: "0 0 7 7", fill: "currentColor", "shape-rendering": "crispEdges", "aria-hidden": "true" })) made.setAttribute(name, value);
+  made.append(path);
+  return made;
 }
+const state = (kind, words) => el("span", { className: "state " + kind }, sign(kind), words);
+
+// The menu: every page is one section
+const PAGES = { overview: "Overview", videos: "Videos", channels: "Channels", github: "GitHub", projects: "Projects" };
+$("menu").append(...Object.entries(PAGES).map(([id, name]) => el("a", { href: "#" + id }, sign(id), name)));
+function turn() {
+  const now = location.hash.slice(1) in PAGES ? location.hash.slice(1) : "overview";
+  for (const id in PAGES) $(id).hidden = id !== now;
+  for (const a of $("menu").children) a.hash === "#" + now ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", turn);
+turn();
 
 const postsOf = (video) => online ? online.posts.filter((p) => p.file === video.file) : [];
 function stateOf(video) {
@@ -212,31 +277,69 @@ const watched = (posts) => {
   return known.length ? `${(total(known, "averageTimeWatched") / known.length).toFixed(1)} s` : "–";
 };
 const link = (href, ...inside) => /^https:\/\//.test(href ?? "") ? el("a", { href, target: "_blank", rel: "noreferrer" }, ...inside) : el("span", {}, ...inside);
-const still = (video) => el("video", { src: source(video) + "#t=3", preload: "metadata", muted: true, playsInline: true, tabIndex: -1, ariaHidden: "true" });
+const stills = new Map(); // kept per place, so the pictures do not load again when the numbers come in
+const still = (video, place) => {
+  const key = place + video.file;
+  if (!stills.has(key)) stills.set(key, el("video", { src: source(video) + "#t=3", preload: "metadata", muted: true, playsInline: true, tabIndex: -1, ariaHidden: "true" }));
+  return stills.get(key);
+};
 const source = (video) => "/video/" + video.file.split("/").map(encodeURIComponent).join("/");
 
-function showDesk() {
-  document.querySelectorAll(".screen, .next").forEach((old) => old.remove());
-  const next = mine.videos.filter((v) => v.at && !v.hold && v.there && new Date(v.at) > Date.now()).sort((a, b) => new Date(a.at) - new Date(b.at))[0];
-  if (!next) return $("desk").append(el("div", { className: "next" }, el("h1", {}, "There is no next video"), el("p", {}, "Everything is posted or on hold. Copy a request for Claude at one of your projects below.")));
-  $("desk").append(
-    el("button", { className: "screen", ariaLabel: "Watch the next video", onclick: () => open(next) }, still(next)),
-    el("div", { className: "next" },
-      el("h1", {}, `Next video: ${say(next.at, { weekday: "long" })} at ${time(next.at)}`),
-      el("p", {}, title(next)),
-      el("p", {}, `${next.project}, ${say(next.at, { day: "numeric", month: "long" })}, ${away(next.at)}`),
-      state(...stateOf(next))));
+// Parts of a page
+const head = (title, about, ...right) => el("div", { className: "head" }, el("div", {}, el("h1", {}, title), about && el("p", {}, about)), ...right);
+const panel = (size, title, right, ...inside) => el("article", { className: "panel " + size }, el("header", {}, el("h2", {}, title), right), ...inside);
+const failed = (what, why) => el("div", { className: "notice", role: "alert" }, el("strong", {}, what + " "), why, " ", el("button", { className: "plain", onclick: load }, "Try again"));
+const wait = () => el("i", { className: "wait" });
+// A table: the first column names the row, the others are numbers. Undefined is still loading, null is not known.
+const table = (columns, rows, className = "") => el("div", { className: "scroll" }, el("table", { className },
+  columns && el("thead", {}, el("tr", {}, columns.map((c, i) => el("th", { scope: "col", className: i ? "number" : "" }, c)))),
+  el("tbody", {}, rows.map(([name, ...values]) => el("tr", {}, el("th", { scope: "row" }, name), values.map((v) => el("td", { className: "number" + (v === null || v === "–" ? " soft" : "") }, v === undefined ? wait() : v ?? "–")))))));
+const sum = (channel) => {
+  const posts = online.posts.filter((p) => p.where === channel), out = posts.filter((p) => p.status === "sent").sort((a, b) => new Date(a.at) - new Date(b.at));
+  return { out, waiting: posts.filter((p) => ["scheduled", "sending"].includes(p.status)).sort((a, b) => new Date(a.at) - new Date(b.at)), failed: posts.filter((p) => p.status === "error").length };
+};
+const copyRequest = (p, className) => {
+  const button = el("button", { className, ariaLabel: `Copy the request for an update video of ${p.name}`, onclick: async () => { await navigator.clipboard.writeText(`Make an update video for ${p.name}`); button.textContent = "Copied"; setTimeout(() => button.textContent = "Copy request", 2000); } }, "Copy request");
+  return button;
+};
+
+function showOverview() {
+  const coming = mine.videos.filter((v) => v.at && !v.hold && v.there && new Date(v.at) > Date.now()).sort((a, b) => new Date(a.at) - new Date(b.at)), [next, ...later] = coming;
+  const planned = coming.filter((v) => stateOf(v)[0] === "scheduled"), rest = coming.length - planned.length, wrong = mine.videos.filter((v) => stateOf(v)[0] === "error");
+  const about = trouble && !online ? "Buffer could not be checked" : !online ? "Checking what is planned in Buffer"
+    : planned.length ? `${count(planned.length, "video is", "videos are")} planned until ${say(planned.at(-1).at, { day: "numeric", month: "long" })}${rest ? `, and ${rest} more ${rest === 1 ? "is" : "are"} ready after that` : ""}` : "Nothing is planned in Buffer";
+  const fresh = mine.projects.filter((p) => p.there && p.news?.length);
+  $("overview").replaceChildren(head("Overview", about),
+    ...(mineTrouble ? [failed("The schedule could not be read again.", mineTrouble)] : []),
+    ...(trouble ? [failed("The numbers of the channels could not be loaded.", trouble)] : []),
+    ...(wrong.length ? [el("div", { className: "notice", role: "alert" }, el("strong", {}, count(wrong.length, "video needs", "videos need") + " attention"), wrong.slice(0, 5).map((v) => el("div", {}, el("button", { className: "plain", onclick: () => open(v) }, title(v)), state(...stateOf(v)))))] : []),
+    el("div", { className: "grid" },
+      next ? el("article", { className: "next w7" }, el("img", { src: "/profile.png", alt: "" }),
+        el("div", {}, el("h2", {}, `Next video: ${dayNumber(next.at) - dayNumber(Date.now()) < 2 ? away(next.at) : say(next.at, { weekday: "long" })} at ${time(next.at)}`), el("p", {}, title(next)),
+          el("p", {}, `${next.project}, ${say(next.at, { weekday: "long", day: "numeric", month: "long" })}`), state(...stateOf(next))),
+        el("button", { className: "screen", ariaLabel: "Watch the next video", onclick: () => open(next) }, still(next, "next")))
+      : el("article", { className: "next w7" }, el("img", { src: "/profile.png", alt: "" }), el("div", {}, el("h2", {}, "There is no next video"), el("p", {}, "Everything is posted or on hold. Copy a request for Claude at one of your projects."))),
+      panel("w5", "After that", el("a", { href: "#videos" }, "All videos"), later.length ? el("ol", {}, later.slice(0, 5).map((v) => el("li", {}, el("button", { className: "row", onclick: () => open(v) }, still(v, "row"),
+        el("span", {}, el("b", {}, title(v)), el("span", { className: "soft" }, `${day(v.at)}, ${time(v.at)}, ${v.project}`)), state(...stateOf(v)))))) : el("p", { className: "soft" }, "No more videos are ready.")),
+      panel(github === null ? "" : "w7", "Channels", el("a", { href: "#channels" }, "All numbers"), table(["Channel", "Posted", "Planned", "Views", "Watched", "Likes"], Object.entries(SERVICES).map(([s, name]) => {
+        if (!online) return [name, ...Array(5).fill(trouble ? null : undefined)];
+        if (!online.channels[s]) return [name, ...Array(5).fill(null)];
+        const { out, waiting } = sum(s);
+        return [name, big(out.length), big(waiting.length), ...(out.length ? [big(total(out, "views")), watched(out), big(total(out, "likes") + total(out, "reactions"))] : [null, null, null])];
+      }))),
+      github !== null && panel("w5", "GitHub, last 14 days", el("a", { href: "#github" }, "All numbers"), githubTrouble && !github ? el("p", { className: "soft" }, "The numbers could not be loaded.")
+        : github && !github.projects.length ? el("p", { className: "soft" }, "You have no public projects yet.")
+        : table(["Project", "Stars", "Visitors", "Downloads"], github ? github.projects.slice(0, 3).map((p) => [link(p.link, p.name), big(p.stars), big(p.visitors), big(p.downloads)]) : Array(3).fill(["Loading", undefined, undefined, undefined]))),
+      panel("brief", "New in your projects", el("a", { href: "#projects" }, "All projects"), fresh.length ? el("div", {}, fresh.map((p) => el("div", { className: "project" }, el("h3", {}, p.name),
+        el("p", {}, p.news[0], p.news.length > 1 && el("span", { className: "soft" }, `, and ${p.news.length >= 50 ? "many" : p.news.length - 1} more since the last video`)), copyRequest(p, "quiet")))) : el("p", { className: "soft" }, "Nothing new since the last videos."))));
 }
 
 function showChannels() {
-  const parts = [el("div", { className: "head" }, el("h2", {}, "Channels"))];
-  if (trouble) parts.push(el("div", { className: "notice", role: "alert" }, el("strong", {}, "The numbers could not be loaded. "), trouble, " ", el("button", { className: "plain", onclick: loadOnline }, "Try again")));
-  else if (!online) parts.push(el("p", { className: "soft" }, "Loading the numbers from Buffer."));
-  else {
-    const out = online.posts.filter((p) => p.status === "sent").sort((a, b) => new Date(a.at) - new Date(b.at));
-    const top = round(out.map((p) => p.numbers.views ?? 0));
-    parts.push(el("div", { className: "channels" }, Object.keys(SERVICES).map((s) => showChannel(s, out.filter((p) => p.where === s), top))));
-    if (out.length) parts.push(el("details", {}, el("summary", {}, "All numbers in a table"), el("div", { className: "scroll" }, numbers([...out].reverse(), true))));
+  const parts = [head("Channels", online || trouble ? "Everything Buffer knows about the posted videos" : "Loading the numbers from Buffer")];
+  if (trouble) parts.push(failed("The numbers could not be loaded.", trouble));
+  if (online) {
+    const out = online.posts.filter((p) => p.status === "sent").sort((a, b) => new Date(a.at) - new Date(b.at)), top = round(out.map((p) => p.numbers.views ?? 0));
+    parts.push(el("div", { className: "grid" }, Object.keys(SERVICES).map((s) => showChannel(s, top)), out.length ? panel("", "All posts", null, numbers([...out].reverse(), true)) : ""));
   }
   $("channels").replaceChildren(...parts);
 }
@@ -250,65 +353,57 @@ function chart(items, { value, top, unit, label, tell, rest, click }) {
   const readout = el("p", { className: "readout" }, rest);
   const bar = (item) => {
     const fill = el("i"), show = () => readout.textContent = tell(item), back = () => readout.textContent = rest;
-    fill.style.height = `${value(item) / top * 100}%`;
+    fill.style.height = value(item) ? `max(2px, ${value(item) / top * 100}%)` : 0;
     return el("button", { ariaLabel: tell(item), onmouseenter: show, onfocus: show, onmouseleave: back, onblur: back, onclick: () => click?.(item) }, fill);
   };
   return [el("div", { className: "chart", role: "group", ariaLabel: label }, el("span", {}, `${big(top)} ${unit}`), items.map(bar)), readout];
 }
-const line = (value, words) => el("li", {}, el("b", {}, value), " " + words);
 
-function showChannel(service, out, top) {
+function showChannel(service, top) {
   const channel = online.channels[service];
-  if (!channel) return el("article", {}, el("h3", {}, SERVICES[service]), el("p", { className: "soft" }, "Not connected. Connect it on buffer.com."));
-  const waiting = online.posts.filter((p) => p.where === service && ["scheduled", "sending"].includes(p.status)).sort((a, b) => new Date(a.at) - new Date(b.at));
-  const failed = online.posts.filter((p) => p.where === service && p.status === "error").length;
-  const name = [el("h3", {}, SERVICES[service]), link(channel.link, channel.name)];
-  const plans = [line(out.length, failed ? `posted, ${failed} failed` : "posted"), line(waiting.length, "planned in Buffer")];
-  if (!out.length) return el("article", {}, name, el("ul", { className: "facts" }, plans), el("p", { className: "soft" }, waiting.length
-    ? `The first numbers come after ${say(waiting[0].at, { weekday: "long", day: "numeric", month: "long" })}, ${time(waiting[0].at)}.` : "Nothing is planned here."));
-  const best = out.reduce((a, b) => (b.numbers.views ?? 0) > (a.numbers.views ?? 0) ? b : a);
+  if (!channel) return panel("w4", SERVICES[service], null, el("p", { className: "soft" }, "Not connected. Connect it on buffer.com."));
+  const { out, waiting, failed } = sum(service), name = link(channel.link, channel.name);
+  const best = out.length && out.reduce((a, b) => (b.numbers.views ?? 0) > (a.numbers.views ?? 0) ? b : a);
   const tell = (p) => `${day(p.at)}: ${count(p.numbers.views ?? 0, "view")}, ${watched([p])} watched. ${p.title}`;
-  return el("article", {}, name,
+  return panel("w4", SERVICES[service], name,
     el("p", { className: "views" }, big(total(out, "views")), el("small", {}, " views")),
-    el("ul", { className: "facts" }, line(watched(out), "watched on average"), line(big(total(out, "likes") + total(out, "reactions")), "likes"), line(big(total(out, "comments")), "comments"), plans),
-    chart(out, { value: (p) => p.numbers.views ?? 0, top, unit: "views", label: `Views of each video on ${SERVICES[service]}, oldest first`, tell, rest: "Best so far, " + tell(best),
+    table(null, [["Posted", failed ? `${out.length}, ${failed} failed` : big(out.length)], ["Planned in Buffer", big(waiting.length)], ["Watched on average", watched(out)],
+      ["Likes", out.length ? big(total(out, "likes") + total(out, "reactions")) : null], ["Comments", out.length ? big(total(out, "comments")) : null]], "facts"),
+    chart(out, { value: (p) => p.numbers.views ?? 0, top, unit: "views", label: `Views of each video on ${SERVICES[service]}, oldest first`, tell,
+      rest: best ? "Best so far, " + tell(best) : waiting.length ? `The first numbers come after ${say(waiting[0].at, { weekday: "long", day: "numeric", month: "long" })}, ${time(waiting[0].at)}.` : "Nothing is planned here.",
       click: (p) => { const video = mine.videos.find((v) => v.file === p.file); if (video) open(video); } }));
 }
 
 const utc = (at, how) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...how }).format(new Date(at)); // the days of GitHub
 function showGithub() {
-  $("github").hidden = document.querySelector("nav [href='#github']").hidden = github === null; // no gh command on this Mac
-  if (github === null) return;
-  const parts = [el("div", { className: "head" }, el("h2", {}, "GitHub"), el("p", { className: "soft" }, "Your public projects. Visitors and downloads are of the last 14 days",
-    github?.since ? `, and the totals count from ${utc(github.since, { day: "numeric", month: "long", year: "numeric" })}.` : "."))];
-  if (githubTrouble) parts.push(el("div", { className: "notice", role: "alert" }, el("strong", {}, "The numbers of GitHub could not be loaded. "), githubTrouble, " ", el("button", { className: "plain", onclick: loadGithub }, "Try again")));
-  else if (!github) parts.push(el("p", { className: "soft" }, "Loading the numbers from GitHub."));
-  else if (!github.projects.length) parts.push(el("p", { className: "soft" }, "You have no public projects yet."));
-  else {
+  $("menu").querySelector("[href='#github']").hidden = github === null; // no gh command on this Mac
+  if (github === null) { if (location.hash === "#github") location.hash = "overview"; return $("github").replaceChildren(); }
+  const parts = [head("GitHub", !github ? githubTrouble ? "Your public projects" : "Loading the numbers from GitHub" : !github.projects.length ? "You have no public projects yet" : `Your public projects. The totals count from ${utc(github.since, { day: "numeric", month: "long", year: "numeric" })}`)];
+  if (githubTrouble) parts.push(failed("The numbers of GitHub could not be loaded.", githubTrouble));
+  if (github?.projects.length) {
     const top = round(github.projects.flatMap((p) => p.days.map((d) => d.downloads)));
     const tell = (d) => `${utc(d.at, { weekday: "short", day: "numeric", month: "short" })}: ${count(d.downloads, "download")}`;
-    const words = (n, one, more = one + "s") => line(big(n), n === 1 ? one : more);
-    parts.push(el("div", { className: "channels" }, github.projects.map((p) => el("article", {}, el("h3", {}, p.name), link(p.link, p.link.replace("https://github.com/", "")),
+    parts.push(el("div", { className: "grid" }, github.projects.map((p) => panel("w4", p.name, link(p.link, "Open"),
       el("p", { className: "views" }, big(p.stars), el("small", {}, p.stars === 1 ? " star" : " stars")),
-      el("ul", { className: "facts" }, line(big(p.visitors), `${p.visitors === 1 ? "visitor" : "visitors"}, ${big(p.allVisitors)} in total`), line(big(p.downloads), `${p.downloads === 1 ? "download" : "downloads"}, ${big(p.allDownloads)} in total`), words(p.copies, "copy to work on (fork)", "copies to work on (forks)"), words(p.questions, "open question or idea", "open questions and ideas")),
+      table(["", "14 days", "Total"], [["Visitors", big(p.visitors), big(p.allVisitors)], ["Downloads", big(p.downloads), big(p.allDownloads)], ["Copies (forks)", "", big(p.copies)], ["Open questions", "", big(p.questions)]], "facts"),
       chart(p.days, { value: (d) => d.downloads, top, unit: "downloads", label: `Downloads of ${p.name} per day, oldest first`, tell,
         rest: p.from.length ? `Visitors came from ${p.from.slice(0, 3).map((s) => `${s.name} (${s.visitors})`).join(", ")}.` : "GitHub does not know yet where visitors come from." })))),
-      el("p", { className: "soft" }, "Robots that copy new projects also count as a download, and so do your own. Stars and visitors say more about real people. In the total, somebody who comes back on another day counts again."));
+      el("p", { className: "note" }, "Robots that copy new projects also count as a download, and so do your own. Stars and visitors say more about real people. In the total, somebody who comes back on another day counts again."));
   }
   $("github").replaceChildren(...parts);
 }
 
 function numbers(posts, withTitle) {
   const columns = [["Views", "views"], ["Likes", "likes"], ["Comments", "comments"], ["Shares", "shares"]];
-  return el("table", {},
+  return el("div", { className: "scroll" }, el("table", {},
     el("thead", {}, el("tr", {}, withTitle && el("th", {}, "Video"), el("th", {}, "Channel"), withTitle && el("th", {}, "Date"), columns.map(([name]) => el("th", { className: "number" }, name)), el("th", { className: "number" }, "Watched"))),
     el("tbody", {}, posts.map((p) => el("tr", {}, withTitle && el("td", {}, p.title), el("td", {}, link(p.link, SERVICES[p.where])), withTitle && el("td", {}, day(p.at)),
-      columns.map(([, what]) => el("td", { className: "number" }, p.numbers[what] == null ? "–" : big(p.numbers[what]))), el("td", { className: "number" }, watched([p]))))));
+      columns.map(([, what]) => el("td", { className: "number" }, p.numbers[what] == null ? "–" : big(p.numbers[what]))), el("td", { className: "number" }, watched([p])))))));
 }
 
-const cards = new Map(); // kept, so the pictures do not load again when the numbers come in
+const cards = new Map();
 function card(video) {
-  const button = cards.get(video.file) ?? el("button", { className: "video" }, still(video), el("div"));
+  const button = cards.get(video.file) ?? el("button", { className: "video" }, still(video, "card"), el("div"));
   cards.set(video.file, button);
   button.onclick = () => open(video);
   const views = total(postsOf(video), "views");
@@ -320,7 +415,7 @@ function card(video) {
 
 function showVideos() {
   const shown = mine.videos.filter((v) => !only || v.project === only), names = [...new Set(mine.videos.map((v) => v.project))];
-  const choose = (name, words, n) => el("button", { ariaPressed: String(only === name), onclick: () => { only = name; showVideos(); $("videos").querySelector("[aria-pressed=true]").focus(); } }, `${words} (${n})`);
+  const choose = (name, words, n) => el("button", { ariaPressed: String(only === name), onclick: () => { only = name; showVideos(); $("videos").querySelector("[aria-pressed=true]").focus(); } }, words, el("span", {}, n));
   const isOut = (v) => v.at && new Date(v.at) < Date.now();
   const weeks = (videos) => {
     const rows = new Map();
@@ -328,13 +423,13 @@ function showVideos() {
     return [...rows].map(([number, its]) => el("div", { className: "week" }, el("h3", {}, weekName(number)), el("ol", {}, its.map(card))));
   };
   const byDate = (a, b) => new Date(a.at) - new Date(b.at);
-  const coming = shown.filter((v) => v.at && !isOut(v)).sort(byDate), out = shown.filter(isOut).sort((a, b) => week(b.at) - week(a.at) || byDate(a, b)), loose = shown.filter((v) => !v.at);
+  const coming = shown.filter((v) => v.at && !isOut(v)).sort(byDate), out = shown.filter(isOut).sort((a, b) => week(b.at) - week(a.at) || byDate(a, b)), loose = shown.filter((v) => !v.at), held = coming.filter((v) => v.hold).length;
   $("videos").replaceChildren(
-    el("div", { className: "head" }, el("h2", {}, "Videos"),
+    head("Videos", `${coming.length - held} still to come${held ? `, ${held} on hold` : ""}, ${out.length} already out`,
       el("div", { className: "filter", role: "group", ariaLabel: "Show the videos of" }, choose(null, "All", mine.videos.length), names.map((n) => choose(n, n, mine.videos.filter((v) => v.project === n).length)))),
-    ...(coming.length ? [el("h3", { className: "part" }, "Coming up"), ...weeks(coming)] : []),
-    ...(out.length ? [el("h3", { className: "part" }, "Already out"), ...weeks(out)] : []),
-    ...(loose.length ? [el("h3", { className: "part" }, "Made, without a date"), el("div", { className: "week" }, el("span"), el("ol", {}, loose.map(card)))] : []));
+    ...(coming.length ? [panel("", "Coming up", null, ...weeks(coming))] : []),
+    ...(out.length ? [panel("", "Already out", null, ...weeks(out))] : []),
+    ...(loose.length ? [panel("", "Made, without a date", null, el("div", { className: "week" }, el("ol", {}, loose.map(card))))] : []));
 }
 
 function open(video) {
@@ -344,7 +439,7 @@ function open(video) {
     el("p", { className: "soft" }, video.project), el("h2", {}, title(video)),
     el("p", {}, video.at ? `${say(video.at, { weekday: "long", day: "numeric", month: "long" })}, ${time(video.at)}` : "No date yet"), state(...stateOf(video)),
     posts.filter((p) => p.error).map((p) => el("p", {}, `${SERVICES[p.where]}: ${p.error}`)),
-    sent.length ? el("div", { className: "scroll" }, numbers(sent)) : "",
+    sent.length ? numbers(sent) : "",
     el("p", { className: "caption" }, video.caption.split("\n").slice(1).join("\n").trim()),
     video.notes.map((note) => el("p", { className: "soft" }, note)), el("p", { className: "soft" }, video.file))));
   $("one").showModal();
@@ -355,22 +450,22 @@ $("one").addEventListener("click", (event) => event.target === $("one") && $("on
 async function send(where, what) {
   const answer = await fetch(where, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(what) });
   if (!answer.ok) throw new Error((await answer.json()).error);
+  adding = false;
   await loadMine();
 }
 
+let adding = false;
 function showProjects() {
   const project = (p) => {
     const videos = mine.videos.filter((v) => v.project === p.name), coming = videos.filter((v) => v.at && new Date(v.at) > Date.now()), held = coming.filter((v) => v.hold).length;
-    const request = `Make an update video for ${p.name}`;
-    const copy = el("button", { className: "button", onclick: async () => { await navigator.clipboard.writeText(request); copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy request", 2000); } }, "Copy request");
     const news = !p.there ? el("p", {}, "This folder is gone. Disconnect it, and connect the new place.")
       : !p.news ? el("p", { className: "soft" }, "This project has no git history, so tell Claude what is new.")
       : !p.news.length ? el("p", { className: "soft" }, "Nothing new since the last video.")
-      : el("div", {}, el("p", {}, el("strong", {}, videos.length ? "New since the last video" : "Latest changes")), el("ul", {}, p.news.slice(0, 5).map((n) => el("li", {}, n))),
+      : el("div", {}, el("h3", {}, videos.length ? "New since the last video" : "Latest changes"), el("ul", {}, p.news.slice(0, 5).map((n) => el("li", {}, n))),
           p.news.length > 5 ? el("p", { className: "soft" }, `and ${p.news.length >= 50 ? "many" : p.news.length - 5} more`) : "");
-    return el("article", { className: "project" },
-      el("div", {}, el("h3", {}, p.name), el("p", { className: "soft" }, p.path), el("p", {}, videos.length ? `${count(videos.length, "video")}, ${coming.length - held} still to come${held ? `, ${held} on hold` : ""}` : "No videos yet")), news,
-      el("div", { className: "do" }, copy, el("button", { className: "plain", ariaLabel: `Disconnect ${p.name}`, onclick: () => confirm(`Disconnect ${p.name}? The project and its videos stay where they are.`) && send("/disconnect", { path: p.path }) }, "Disconnect")));
+    return el("div", { className: "project" },
+      el("div", {}, el("h2", {}, p.name), el("p", { className: "soft" }, p.path), el("p", { className: "soft" }, videos.length ? `${count(videos.length, "video")}, ${coming.length - held} still to come${held ? `, ${held} on hold` : ""}` : "No videos yet")), news,
+      el("div", { className: "do" }, el("button", { className: "plain", ariaLabel: `Disconnect ${p.name}`, onclick: () => confirm(`Disconnect ${p.name}? The project and its videos stay where they are.`) && send("/disconnect", { path: p.path }) }, "Disconnect"), copyRequest(p, "quiet")));
   };
   const problem = el("p", { role: "alert" });
   const form = (path) => {
@@ -378,37 +473,53 @@ function showProjects() {
     const name = el("input", { value: guess, placeholder: "Name", required: true, maxLength: 40, ariaLabel: path ? `Name for ${path}` : "Name of the project" });
     const where = path ? el("code", {}, path) : el("input", { placeholder: "~/Desktop/my-app", required: true, ariaLabel: "Folder of the project" });
     return el("form", { onsubmit: (event) => { event.preventDefault(); problem.textContent = ""; send("/connect", { name: name.value, path: path ?? where.value }).catch((e) => problem.textContent = e.message); } },
-      name, where, el("button", { className: "button", ariaLabel: path ? `Connect ${path}` : "Connect this folder" }, "Connect"));
+      name, where, el("button", { className: "quiet", ariaLabel: path ? `Connect ${path}` : "Connect this folder" }, "Connect"));
   };
-  $("projects").replaceChildren(el("div", { className: "head" }, el("h2", {}, "Projects"), el("p", { className: "soft" }, "Copy a request and paste it in Claude, in the folder of the videos.")),
-    ...mine.projects.map(project),
-    el("div", { className: "add" }, el("h3", {}, "Connect a project"), el("p", { className: "soft" }, "These folders are on your Mac. The name is how it is called in the videos."), problem, mine.found.map(form),
-      el("p", { className: "soft" }, "Another folder: select it in Finder, press Option + Command + C and paste it here."), form()));
+  $("projects").replaceChildren(
+    head("Projects", "Copy a request and paste it in Claude, in the folder of the videos", el("button", { className: "button", ariaExpanded: String(adding), onclick: () => { adding = !adding; showProjects(); $("projects").querySelector(".head button").focus(); } }, adding ? "Close" : "Connect a project")),
+    ...(adding ? [panel("add", "Connect a project", null, el("p", { className: "soft" }, "These folders are on your Mac. The name is how it is called in the videos."), problem, mine.found.map(form),
+      el("p", { className: "soft" }, "Another folder: select it in Finder, press Option + Command + C and paste it here."), form())] : []),
+    mine.projects.length ? el("article", { className: "panel" }, mine.projects.map(project)) : el("article", { className: "panel soft" }, "No projects are connected yet."));
 }
 
-async function loadMine() {
-  const answer = await (await fetch("/local")).json();
-  if (answer.error) return $("videos").replaceChildren(el("div", { className: "notice", role: "alert" }, el("strong", {}, "The schedule could not be read. "), answer.error));
-  mine = answer;
-  document.title = $("name").textContent = mine.name;
-  showDesk(); showChannels(); showVideos(); showProjects();
+function show() {
+  if (mine) { showOverview(); showChannels(); showVideos(); return adding || showProjects(); } // what somebody types stays
+  for (const id of ["overview", "videos", "channels", "projects"]) $(id).replaceChildren(head(PAGES[id], !mineTrouble && "Reading the schedule"), mineTrouble ? failed("The schedule could not be read.", mineTrouble) : "");
 }
+async function loadMine() {
+  const answer = await fetch("/local").then((a) => a.json()).catch(() => ({ error: GONE }));
+  mineTrouble = answer.error;
+  if (!mineTrouble) mine = answer;
+  if (mine) document.title = $("name").textContent = mine.name;
+  show();
+}
+// The old numbers stay until the new ones are there
+const GONE = "The dashboard has stopped. Quit it and open it again.";
 async function loadOnline() {
-  online = trouble = undefined;
-  if (mine) showChannels();
-  const answer = await fetch("/online").then((a) => a.json()).catch(() => ({ error: "The dashboard has stopped. Quit it and open it again." }));
-  if (answer.error) trouble = answer.error; else online = answer;
-  if (mine) { showDesk(); showChannels(); showVideos(); }
+  const answer = await fetch("/online").then((a) => a.json()).catch(() => ({ error: GONE }));
+  trouble = answer.error;
+  if (!trouble) online = answer;
+  show();
 }
 async function loadGithub() {
-  github = githubTrouble = undefined;
+  const answer = await fetch("/github").then((a) => a.json()).catch(() => ({ error: GONE }));
+  githubTrouble = answer?.error;
+  if (!githubTrouble) github = answer;
   showGithub();
-  const answer = await fetch("/github").then((a) => a.json()).catch(() => ({ error: "The dashboard has stopped. Quit it and open it again." }));
-  if (answer.error) githubTrouble = answer.error; else github = answer;
-  showGithub();
+  if (mine) showOverview();
 }
-const load = () => { loaded = Date.now(); loadGithub(); return loadMine().then(loadOnline); };
+async function load() {
+  loaded = Date.now();
+  $("refresh").disabled = true;
+  $("fresh").textContent = "Updating";
+  await Promise.all([loadGithub(), loadMine().then(loadOnline)]);
+  $("refresh").disabled = false;
+  $("fresh").textContent = mineTrouble || trouble || githubTrouble ? "Not updated" : `Updated ${time(Date.now())}`;
+}
 let loaded;
+$("refresh").onclick = load;
+showGithub();
+show();
 load();
 addEventListener("focus", () => Date.now() - loaded > 10 * 60e3 && load()); // the window can stay open for days
 </script>
