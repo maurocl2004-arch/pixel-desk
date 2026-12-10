@@ -76,6 +76,8 @@ def request(url, data, headers):
             return json.load(answer)
     except urllib.error.HTTPError as error:
         sys.exit(f"Buffer answered {error.code}: {error.read().decode(errors='replace')[:300]}")
+    except urllib.error.URLError:
+        sys.exit("This Mac could not reach Buffer. Is the internet working? Try again in a minute.")
 
 
 def buffer(query, **variables):
