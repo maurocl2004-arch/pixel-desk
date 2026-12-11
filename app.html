@@ -110,6 +110,7 @@ tbody th a { text-decoration: none; } tbody th a:hover { text-decoration: underl
 /* Videos: in a short list, and per week */
 .row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: calc(100% + 16px); margin: 0 -8px; padding: 8px; border: 0; border-radius: 8px; background: none; text-align: left; transition: background-color 150ms; }
 .row:hover { background: var(--ground); }
+.posted td { vertical-align: middle; } .posted td:last-child { font-weight: 600; }
 .row video { width: 32px; border-radius: 4px; }
 .row b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .soft { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -321,6 +322,7 @@ function showOverview() {
       : el("article", { className: "next w7" }, el("img", { src: "/profile.png", alt: "" }), el("div", {}, el("h2", {}, "There is no next video"), el("p", {}, "Everything is posted or on hold. Copy a request for Claude at one of your projects."))),
       panel("w5", "After that", el("a", { href: "#videos" }, "All videos"), later.length ? el("ol", {}, later.slice(0, 5).map((v) => el("li", {}, el("button", { className: "row", onclick: () => open(v) }, still(v, "row"),
         el("span", {}, el("b", {}, title(v)), el("span", { className: "soft" }, `${day(v.at)}, ${time(v.at)}, ${v.project}`)), state(...stateOf(v)))))) : el("p", { className: "soft" }, "No more videos are ready.")),
+      posted(),
       panel(github === null ? "" : "w7", "Channels", el("a", { href: "#channels" }, "All numbers"), table(["Channel", "Posted", "Planned", "Views", "Watched", "Likes"], Object.entries(SERVICES).map(([s, name]) => {
         if (!online) return [name, ...Array(5).fill(trouble ? null : undefined)];
         if (!online.channels[s]) return [name, ...Array(5).fill(null)];
@@ -332,6 +334,20 @@ function showOverview() {
         : table(["Project", "Stars", "Visitors", "Downloads"], github ? github.projects.slice(0, 3).map((p) => [link(p.link, p.name), big(p.stars), big(p.visitors), big(p.downloads)]) : Array(3).fill(["Loading", undefined, undefined, undefined]))),
       panel("brief", "New in your projects", el("a", { href: "#projects" }, "All projects"), fresh.length ? el("div", {}, fresh.map((p) => el("div", { className: "project" }, el("h3", {}, p.name),
         el("p", {}, p.news[0], p.news.length > 1 && el("span", { className: "soft" }, `, and ${p.news.length >= 50 ? "many" : p.news.length - 1} more since the last video`)), copyRequest(p, "quiet")))) : el("p", { className: "soft" }, "Nothing new since the last videos."))));
+}
+
+// The videos that are online, newest first: one row each, with its views per channel
+function posted() {
+  const groups = new Map();
+  for (const p of online?.posts.filter((p) => p.status === "sent") ?? []) groups.set(p.file ?? p.title, [...(groups.get(p.file ?? p.title) ?? []), p]);
+  const videos = [...groups.values()].map((posts) => ({ posts, at: Math.min(...posts.map((p) => new Date(p.at))), video: mine.videos.find((v) => v.file === posts[0].file) })).sort((a, b) => b.at - a.at);
+  const views = (posts) => posts.length ? big(total(posts, "views")) : null;
+  return panel("", "Posted videos", el("a", { href: "#channels" }, "All numbers"), !online ? el("p", { className: "soft" }, trouble ? "Buffer could not be checked." : "Checking Buffer")
+    : !videos.length ? el("p", { className: "soft" }, "Nothing is posted yet.")
+    : table(["Video", ...Object.values(SERVICES), "Views"], videos.slice(0, 6).map(({ posts, at, video }) => [
+      el("button", { className: "row", onclick: () => video && open(video) }, video ? still(video, "posted") : el("span"),
+        el("span", {}, el("b", {}, video ? title(video) : posts[0].title), el("span", { className: "soft" }, video ? `${day(at)}, ${video.project}` : day(at)))),
+      ...Object.keys(SERVICES).map((s) => views(posts.filter((p) => p.where === s))), views(posts)]), "posted"));
 }
 
 function showChannels() {

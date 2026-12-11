@@ -31,7 +31,7 @@ to anything and cannot post. It was made and tested on macOS 26.
 
 Five pages, in a menu on the left.
 
-**Overview.** The next video and the ones after it, the numbers of your channels and projects, and what is new. That is the picture at the top.
+**Overview.** The next video and the ones after it, the videos you posted with their views on each channel, the numbers of your channels and projects, and what is new. That is the picture at the top.
 
 **Channels.** Views, watch time, likes and comments, with a bar for every video. Hold the mouse on a bar to see which one it is.
 
